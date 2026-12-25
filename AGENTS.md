@@ -21,7 +21,7 @@ working tree, then `Restart`), `cmd <fvwm command>`, `shot [file.png]` (read
 the PNG), `exec <cmd>` (e.g. `exec setsid -f kitty`, `exec xdotool key ...`),
 `down`. Prefer it over `FvwmCommand Restart` on the live session.
 
-The rig runs the installed panel, `~/.local/bin/jian`, copied in at each sync.
+The rig runs the installed panel, `~/.local/bin/muon`, copied in at each sync.
 `FvwmCommand` follows `$FVWMMFL_SOCKET`, not `$DISPLAY`, so a scratch Xvfb
 reaches the live fvwm (and `pkill` ignores `$DISPLAY`) unless it runs in a PID
 namespace as the rig does (`unshare -Urpfn --mount-proc`).
@@ -41,17 +41,17 @@ window ops), pulled in by `Read bindings`. `bin/fvwm-keys` serves a local web
 page to browse and edit it and re-applies the file live.
 
 **colorsets** — FVWM colorsets 0-41 and the `FVWM_PHOTON_*` palette that menus
-and modules read. jian's fvwm export writes it when enabled; its template is
-`~/.config/jian/exports/fvwm/template`.
+and modules read. muon's fvwm export writes it when enabled; its template is
+`~/.config/muon/exports/fvwm/template`.
 
-**The panel is jian** — a separate C++/Qt program in `~/projects/jian`, whose
-`docs/spec.md` is the reference, installed to `~/.local/bin/jian`. It
+**The panel is muon** — a separate C++/Qt program in `~/projects/muon`, whose
+`docs/spec.md` is the reference, installed to `~/.local/bin/muon`. It
 replaced `bin/shelf-panel` and `bin/palette`, which are in this repository's
 history. `StartFunction` starts it at every (re)start; a second one exits, so a
 `Restart` leaves the running panel alone. It is an EWMH dock and sets its own
 strut, side and width (drag its inner edge; its menu docks it left or right),
-kept in `~/.config/jian/config.ini`. fvwm keeps two `Style` lines: `jian` for
-the panel and `JianWorldView` for the FvwmPager the panel starts, configures
+kept in `~/.config/muon/config.ini`. fvwm keeps two `Style` lines: `muon` for
+the panel and `MuonWorldView` for the FvwmPager the panel starts, configures
 over `FvwmCommand` and swallows.
 
 **Generated panel — retired.** The bottom `FvwmTaskBar` this fed is gone from
@@ -89,16 +89,16 @@ but is kept.
 - `InfoStoreAdd` on an existing key replaces it, so re-reads recompute cleanly
 - Colorsets 5-14 (menus, modules) and 30-33 (the old shelf chrome) are the
   Photon set; 20-21 and 36-37 belonged to the retired ShelfPager and 16-19 are
-  unused legacy. jian sets 300-303 for its pager at runtime. Window decor (40, 41, 15) is rendered too; `config` can pin
+  unused legacy. muon sets 300-303 for its pager at runtime. Window decor (40, 41, 15) is rendered too; `config` can pin
   it back with `Colorset` lines after the `Read colorsets` (the last one wins).
   Menus use the default style (`MenuStyle *`); a named style does nothing
   without a `ChangeMenuStyle <style> <menu>` naming menus.
 - Fonts: one `font` InfoStore key in `config` (Linux Libertine semibold 10). `DefaultFont`,
   `Style * Font` and the `*FvwmIdent`/`*FvwmScript` module lines take
   `$[infostore.font]`; FvwmScript-* files set no `Font`.
-- Colors for fvwm, Qt, KDE and GTK come from jian's palette through its export
-  targets in `~/.config/jian/exports/`, each enabled on the settings window's
-  Exports page. The old wallust schemes are presets in `~/.config/jian/palettes/`.
+- Colors for fvwm, Qt, KDE and GTK come from muon's palette through its export
+  targets in `~/.config/muon/exports/`, each enabled on the settings window's
+  Exports page. The old wallust schemes are presets in `~/.config/muon/palettes/`.
 - Icons are 16x16 PNGs in `icons/`; backgrounds in `images/bg/`
 - Sounds (MP3) in `sounds/` triggered by FvwmEvent modules
 

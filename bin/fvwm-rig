@@ -45,7 +45,7 @@ sync_tree() {
         "$LIVE/" "$RIG/home/.fvwm/"
     # Drop autostart daemons (Test (Init...) Exec exec ...); keeps modules, panel, wallpaper.
     sed -i -E '/^\+ I Test \(Init[^)]*\) (Schedule [0-9]+ )?Exec exec /d' "$RIG/home/.fvwm/config"
-    [ ! -x "$HOME/.local/bin/jian" ] || install -D "$HOME/.local/bin/jian" "$RIG/home/.local/bin/jian"
+    [ ! -x "$HOME/.local/bin/muon" ] || install -D "$HOME/.local/bin/muon" "$RIG/home/.local/bin/muon"
 }
 
 seed_home() {

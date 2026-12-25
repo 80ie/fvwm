@@ -44,6 +44,7 @@ AddToFunc   StartFunction
 + I Test (Init) Exec exec systemctl --user start deer-session.target
 + I Test (Init) Exec exec snixembed --fork
 + I Test (Init) Exec exec gnome-keyring-daemon --start --components=secrets
++ I Test (Init) Exec exec /usr/libexec/polkit-kde-authentication-agent-1
 + I Test (Init, EnvMatch DISPLAY :0) Exec exec xcompmgr -o  -Cc
 #+ I Test (Init) Exec exec magick $[infostore.bg] -resize
 + I TestRc (NoMatch) Exec exec hsetroot -center $[infostore.bg]
@@ -57,8 +58,7 @@ AddToFunc   StartFunction
 + I Module FvwmEvent TileEvent
 + I Module FvwmMFL
 + I Module FvwmPerl
-+ I Exec exec jian
-+ I Test (Init) Exec exec lxqt-globalkeysd
++ I Exec exec muon
 + I Test (Init) Exec exec lxqt-notificationd
 + I Test (Init) Exec exec lxqt-policykit-agent
 + I Test (Init) Exec exec flameshot
@@ -589,7 +589,7 @@ Style FvwmIdent WindowListSkip
 Style FvwmPager Sticky, NoTitle, WindowlistSkip, Transient, \
                 Layer $[infostore.bottomlayer], !Iconifiable, \
                 PositionPlacement Center, FixedSize, FixedPosition, NeverFocus
-Style JianWorldView !Title, !Handles, BorderWidth 0, HandleWidth 0, \
+Style MuonWorldView !Title, !Handles, BorderWidth 0, HandleWidth 0, \
     Sticky, WindowListSkip, CirculateSkip, NeverFocus, !Iconifiable
 
 
@@ -616,7 +616,7 @@ Style easyterm.py !Borders, !Title
 Style Qmmp Sticky, !Borders, !Title, Layer $[infostore.toplayer]
 Style conhost.exe WindowListSkip # InitialMapCommand IconifyWindow
 Style "*Wine desktop" !Title, !Borders
-Style "TouchDesigner*" !Title, HilightBorderColorset 40
+#Style "TouchDesigner*" !Title, HilightBorderColorset 40
 Style "Snippets" WindowListHit, !WindowListSkip, DecorateTransient, CirculateHit, DontRaiseTransient, DontLowerTransient, Title, !NoTitle
 Style "Component Editor" WindowListHit, !WindowListSkip, DecorateTransient, CirculateHit, DontRaiseTransient, DontLowerTransient, Title, !NoTitle
 Style comfyui-desktop-2 !Title, !Borders
@@ -809,6 +809,6 @@ DestroyModuleConfig FvwmScript:*
 *FvwmFormDefault: ItemColorset 13
 ##                                                           }}}2
 ##   ├ Panel                                                 {{{2
-Style jian !Title, !Handles, BorderWidth 0, Layer 5, EWMHIgnoreStackingOrderHints
+Style muon !Title, !Handles, BorderWidth 0, Layer 5, EWMHIgnoreStackingOrderHints
 ##                                                           }}}2
 ##                                                           }}}1
