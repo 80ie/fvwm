@@ -67,6 +67,10 @@ Silent Key space A S4 TileToggleFloating
 Silent Key Return A C4 TileSetMaster
 Silent Key bracketleft A C4 TileMasterNarrower
 Silent Key bracketright A C4 TileMasterWider
+Silent Key equal A 4 WindowStep Grow
+Silent Key minus A 4 WindowStep Shrink
+Silent Key KP_Add A 4 WindowStep Grow
+Silent Key KP_Subtract A 4 WindowStep Shrink
 
 # Window Buttons: [1 3 5 7 9  TTTTT  0 8 6 4 2]
 #   1 - Open the WindowOps menu.

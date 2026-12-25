@@ -417,6 +417,48 @@ AddToFunc TileMasterNarrower
 + I Test (EnvMatch TILE_MASTER_PERCENT 25) Break
 + I PipeRead "echo SetEnv TILE_MASTER_PERCENT $$(( $[TILE_MASTER_PERCENT] - 5 ))"
 + I TileArrange
+
+# Super+= / Super+-: $0 is Grow or Shrink. In the arrangement the focused window's
+# side of the split changes; anywhere else the window resizes about its centre.
+DestroyFunc WindowStep
+AddToFunc WindowStep
++ I ThisWindow (State 11, !State 14) WindowStepTiled$0
++ I ThisWindow (!State 11, !State 14, !Shaded, !Iconic, !muon) WindowStepFloat$0
+
+# A lone tile has no split to change.
+DestroyFunc WindowStepTiledGrow
+AddToFunc WindowStepTiledGrow
++ I None (CurrentPage, !Iconic, State 11, !State 13, !State 14) Break
++ I ThisWindow (State 13) TileMasterWider
++ I ThisWindow (!State 13) TileMasterNarrower
+
+DestroyFunc WindowStepTiledShrink
+AddToFunc WindowStepTiledShrink
++ I None (CurrentPage, !Iconic, State 11, !State 13, !State 14) Break
++ I ThisWindow (State 13) TileMasterNarrower
++ I ThisWindow (!State 13) TileMasterWider
+
+DestroyFunc WindowStepFloatGrow
+AddToFunc WindowStepFloatGrow
++ I WindowResizeCentred 5 $[w.width] $[w.height] $[w.x] $[w.y]
+
+DestroyFunc WindowStepFloatShrink
+AddToFunc WindowStepFloatShrink
++ I WindowResizeCentred -5 $[w.width] $[w.height] $[w.x] $[w.y]
+
+# $0 = step in percent of the working area, $1 $2 = current frame size, $3 $4 =
+# current position. Stops at 15 percent and at the full area; ResizeHintOverride means
+# clients' own minimum sizes do not. Recentres from the geometry Resize actually
+# gave, since the client's gravity picks which corner stays put.
+# Move keeps the window inside the working area.
+DestroyFunc WindowResizeCentred
+AddToFunc WindowResizeCentred
++ I PipeRead "echo Resize frame \
+    $$(( m = $[wa.width] * 15 / 100, m = $1 < m ? $1 : m, w = $1 + $[wa.width] * $0 / 100, w > $[wa.width] ? $[wa.width] : w < m ? m : w ))p \
+    $$(( m = $[wa.height] * 15 / 100, m = $2 < m ? $2 : m, h = $2 + $[wa.height] * $0 / 100, h > $[wa.height] ? $[wa.height] : h < m ? m : h ))p"
++ I PipeRead "echo Move \
+    w+$$(( $3 - $[w.x] + ($1 - $[w.width]) / 2 ))p \
+    w+$$(( $4 - $[w.y] + ($2 - $[w.height]) / 2 ))p"
 ##                                                           }}}3
 ##   │ ├ Tile                                                {{{3
 ##
