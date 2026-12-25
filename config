@@ -4,6 +4,8 @@
 ##   ├ Environment                                           {{{2
 SetEnv FVWM_USERDIR "$[HOME]/.fvwm"
 SetEnv FVWM_ICON "$[FVWM_USERDIR]/images/icons"
+# Button images are given relative to this directory.
+ImagePath $[FVWM_USERDIR]:+
 SetEnv EDGE_SCROLL 0
 ##                                                           }}}2
 ##   ├ InfoStore                                             {{{2
