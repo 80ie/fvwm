@@ -1,0 +1,29 @@
+#!/bin/sh
+# Volume/brightness keys with an on-screen level bar (via dunst).
+# Usage: osd volume up|down|mute | mic mute | brightness up|down
+sink=@DEFAULT_AUDIO_SINK@
+src=@DEFAULT_AUDIO_SOURCE@
+show() { # tag, text, percent
+    dunstify -a nscde-osd -t 1500 -h "string:x-dunst-stack-tag:$1" -h "int:value:$3" "$2"
+}
+case "$1:$2" in
+    volume:up)       wpctl set-mute $sink 0; wpctl set-volume -l 1.0 $sink 5%+ ;;
+    volume:down)     wpctl set-volume $sink 5%- ;;
+    volume:mute)     wpctl set-mute $sink toggle ;;
+    mic:mute)        wpctl set-mute $src toggle ;;
+    brightness:up)   brightnessctl -q set 5%+ ;;
+    brightness:down) brightnessctl -q -n655 set 5%- ;;
+    *) echo "usage: $0 volume up|down|mute | mic mute | brightness up|down" >&2; exit 2 ;;
+esac
+case "$1" in
+    volume)
+        s=$(wpctl get-volume $sink)
+        p=$(echo "$s" | awk '{printf "%.0f", $2*100}')
+        case "$s" in *MUTED*) show volume "Volume: muted" 0 ;; *) show volume "Volume: $p%" "$p" ;; esac ;;
+    mic)
+        case "$(wpctl get-volume $src)" in
+            *MUTED*) show mic "Microphone: muted" 0 ;; *) show mic "Microphone: on" 100 ;; esac ;;
+    brightness)
+        p=$(brightnessctl -m | cut -d, -f4 | tr -d %)
+        show brightness "Brightness: $p%" "$p" ;;
+esac

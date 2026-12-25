@@ -84,7 +84,7 @@ Mouse 1 6 A ThisWindow IconifyWindow
 Silent Key XF86AudioRaiseVolume A A Exec exec wpctl set-volume $[infostore.media_output] 2%+
 Silent Key XF86AudioLowerVolume A A Exec exec wpctl set-volume $[infostore.media_output] 2%-
 #Silent Key XF86AudioMute A A Exec exec "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-Silent Key Pause A A Exec exec /home/deer/.scripts/volume_brightness.sh play_pause
+Silent Key Pause A A Exec exec $[HOME]/.scripts/volume_brightness.sh play_pause
 ##                                                           }}}3
 ##   │ ├ Window tiling                                       {{{3
 Key KP_Left WTSF 1 TileLeft

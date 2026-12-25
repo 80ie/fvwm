@@ -34,3 +34,7 @@ docs/Wiki/
 
 # Agent session artifacts
 .pi/
+
+# Per-machine settings, read by config when present
+/local
+/local.bindings

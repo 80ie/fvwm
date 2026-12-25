@@ -45,7 +45,14 @@ sync_tree() {
         "$LIVE/" "$RIG/home/.fvwm/"
     # Drop autostart daemons (Test (Init...) Exec exec ...); keeps modules, panel, wallpaper.
     sed -i -E '/^\+ I Test \(Init[^)]*\) (Schedule [0-9]+ )?Exec exec /d' "$RIG/home/.fvwm/config"
+    sed -i -E '/^\+ I Test \(Init\) StartPrograms/d' "$RIG/home/.fvwm/config"
     [ ! -x "$HOME/.local/bin/muon" ] || install -D "$HOME/.local/bin/muon" "$RIG/home/.local/bin/muon"
+    local lib
+    for lib in "$HOME"/.local/lib/libmuon.so* "$HOME/.local/lib/muon"; do
+        [ -e "$lib" ] || continue
+        mkdir -p "$RIG/home/.local/lib"
+        rsync -a "$lib" "$RIG/home/.local/lib/"
+    done
 }
 
 seed_home() {

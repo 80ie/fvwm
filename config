@@ -2,7 +2,7 @@
 
 ##  General                                                  {{{1
 ##   ├ Environment                                           {{{2
-SetEnv FVWM_USERDIR "/home/deer/.fvwm"
+SetEnv FVWM_USERDIR "$[HOME]/.fvwm"
 SetEnv FVWM_ICON "$[FVWM_USERDIR]/images/icons"
 SetEnv EDGE_SCROLL 0
 ##                                                           }}}2
@@ -35,20 +35,45 @@ DefaultLayers $[infostore.bottomlayer] $[infostore.putlayer] $[infostore.toplaye
 
 BugOpts ExplainWindowPlacement On, EWMHIconicStateWorkaround
 
+# Programs started once, at login. A machine replaces the list in its `local`.
+DestroyFunc StartPrograms
+AddToFunc   StartPrograms
++ I Exec exec dbus-update-activation-environment --all
++ I Exec exec systemctl --user start deer-session.target
++ I Exec exec snixembed --fork
++ I Exec exec gnome-keyring-daemon --start --components=secrets
++ I Exec exec /usr/libexec/polkit-kde-authentication-agent-1
++ I Test (EnvMatch DISPLAY :0) Exec exec xcompmgr -o  -Cc
++ I Test (EnvMatch DISPLAY :0) Exec exec devilspie
++ I Exec exec lxqt-notificationd
++ I Exec exec lxqt-policykit-agent
++ I Exec exec flameshot
++ I Exec exec easyeffects --gapplication-service
++ I Exec exec nicotine -s
++ I Exec exec xscreensaver
++ I Exec exec kdeconnectd
++ I Exec exec kdeconnect-indicator
++ I Exec exec nm-applet --indicator
++ I Exec exec blueman-applet
++ I Exec exec gammastep-indicator
++ I Exec exec signal-desktop --use-tray-icon
++ I Exec exec telegram-desktop
++ I Exec exec ~/.scripts/aw-tauri-launch.sh
++ I Exec exec pactl load-module module-switch-on-connect
++ I Exec exec sxhkd
++ I Exec exec pulsar-mouse-gui --gapplication-service
++ I Schedule 1000 Exec exec env GNUPGHOME=$HOME/.config/copyq/gnupg copyq
+
+# Per-machine settings (not in git): sizes, programs, StartPrograms.
+Read $[FVWM_USERDIR]/local quiet
+
 ##                                                            }}}2
 ##  Functions                                                {{{1
 ##   ├ StartFunction                                        {{{2
 DestroyFunc StartFunction
 AddToFunc   StartFunction
-+ I Test (Init) Exec exec dbus-update-activation-environment --all
-+ I Test (Init) Exec exec systemctl --user start deer-session.target
-+ I Test (Init) Exec exec snixembed --fork
-+ I Test (Init) Exec exec gnome-keyring-daemon --start --components=secrets
-+ I Test (Init) Exec exec /usr/libexec/polkit-kde-authentication-agent-1
-+ I Test (Init, EnvMatch DISPLAY :0) Exec exec xcompmgr -o  -Cc
++ I Test (Init) StartPrograms
 #+ I Test (Init) Exec exec magick $[infostore.bg] -resize
-+ I TestRc (NoMatch) Exec exec hsetroot -center $[infostore.bg]
-+ I Test (Init, EnvMatch DISPLAY :0) Exec exec devilspie
 + I Schedule 150 Exec exec hsetroot -center $[infostore.bg]
 + I Module FvwmEvent EventSounds
 + I Module FvwmEvent EventDeIcon
@@ -59,24 +84,6 @@ AddToFunc   StartFunction
 + I Module FvwmMFL
 + I Module FvwmPerl
 + I Exec exec muon
-+ I Test (Init) Exec exec lxqt-notificationd
-+ I Test (Init) Exec exec lxqt-policykit-agent
-+ I Test (Init) Exec exec flameshot
-+ I Test (Init) Exec exec easyeffects --gapplication-service
-+ I Test (Init) Exec exec nicotine -s
-+ I Test (Init) Exec exec xscreensaver
-+ I Test (Init) Exec exec kdeconnectd
-+ I Test (Init) Exec exec kdeconnect-indicator
-+ I Test (Init) Exec exec nm-applet --indicator
-+ I Test (Init) Exec exec blueman-applet
-+ I Test (Init) Exec exec gammastep-indicator
-+ I Test (Init) Exec exec signal-desktop --use-tray-icon
-+ I Test (Init) Exec exec telegram-desktop
-+ I Test (Init) Exec exec ~/.scripts/aw-tauri-launch.sh
-+ I Test (Init) Exec exec pactl load-module module-switch-on-connect
-+ I Test (Init) Exec exec sxhkd
-+ I Test (Init) Exec exec pulsar-mouse-gui --gapplication-service
-+ I Test (Init) Schedule 1000 Exec exec env GNUPGHOME=$HOME/.config/copyq/gnupg copyq
 #+ I BugOpts QtDragnDropWorkaround True
 + I Test (EnvMatch DISPLAY :1) Read vnc-overrides
 
@@ -200,6 +207,13 @@ DestroyFunc PagerNavigateSeq
 AddToFunc PagerNavigateSeq
 + I GotoPage $0 +0p
 
+# Tilt wheel and thumb buttons with Super.
+DestroyFunc NavLeft
+AddToFunc NavLeft
++ I PagerNavigate -1p 0p
+DestroyFunc NavRight
+AddToFunc NavRight
++ I PagerNavigate +1p 0p
 ##                                                           }}}3
 ##   │ ├ Edge                                                {{{3
 DestroyFunc ToggleEdgeScroll
@@ -582,7 +596,7 @@ Style * Font $[infostore.font]
 Style * NoIcon
 ##                                                           }}}2
 ##   ├ Overrides                                             {{{2
-Style ConfirmQuit !Title, PositionPlacement Center, WindowListSkip, Layer $[infostore.toplayer
+Style ConfirmQuit !Title, PositionPlacement Center, WindowListSkip, Layer $[infostore.toplayer]
 Style ConfirmReboot !Title, PositionPlacement Center, WindowListSkip, Layer $[infostore.toplayer]
 Style ConfirmShutdown !Title, PositionPlacement Center, WindowListSkip, Layer $[infostore.toplayer]
 Style FvwmIdent WindowListSkip
@@ -650,7 +664,7 @@ AddToMenu   MenuFvwmRoot "Toolchest" Title
 + "&XTerm%$[FVWM_ICON]/terminal.png%" Exec exec $[infostore.terminal]
 #+ "" Nop
 # + "Fvwm&Console%$[FVWM_ICON]/terminal.png%" Module FvwmPrompt -terminal $[infostore.terminal]
-+ "Fvwm &Config%$[FVWM_ICON]/wrench.png%" Exec exec kitty nvim /home/deer/.fvwm/config
++ "Fvwm &Config%$[FVWM_ICON]/wrench.png%" Exec exec kitty nvim $[FVWM_USERDIR]/config
 #+ "Fvwm &Animate" Popup MenuFvwmAnimate
 + "Fvwm &Help%$[FVWM_ICON]/help.png%" Popup MenuFvwmManPages
 + "" Nop
@@ -749,6 +763,7 @@ AddToMenu   MenuFvwmManPages "Help" Title
 ##                                                           }}}1
 ##  Bindings                                                 {{{1
 Read bindings
+Read $[FVWM_USERDIR]/local.bindings quiet
 ##                                                           }}}1
 ##  Decor                                                    {{{1
 # Buttons Locations: [1 3 5 7 9  TTTTT  0 8 6 4 2]

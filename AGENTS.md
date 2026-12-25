@@ -40,6 +40,10 @@ namespace as the rig does (`unshare -Urpfn --mount-proc`).
 window ops), pulled in by `Read bindings`. `bin/fvwm-keys` serves a local web
 page to browse and edit it and re-applies the file live.
 
+**local**, **local.bindings** — optional per-machine files, not in git. `local` is
+read before the sizes are used and may redefine `StartPrograms`, the programs
+started at login; `local.bindings` is read after `bindings`.
+
 **colorsets** — FVWM colorsets 0-41 and the `FVWM_PHOTON_*` palette that menus
 and modules read. muon's fvwm export writes it when enabled; its template is
 `~/.config/muon/exports/fvwm/template`.
