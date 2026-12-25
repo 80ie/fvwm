@@ -18,6 +18,8 @@ InfoStoreAdd calculator /usr/bin/qalculate-qt
 InfoStoreAdd media_output @DEFAULT_SINK@
 
 InfoStoreAdd bg $[FVWM_USERDIR]/images/bg/bg.png
+# hsetroot mode: -center, -cover (fill, cropped), -full (whole image)
+InfoStoreAdd bg_mode -center
 
 #InfoStoreAdd bg $[FVWM_USERDIR]/images/background/ussr2.png
 
@@ -76,7 +78,7 @@ DestroyFunc StartFunction
 AddToFunc   StartFunction
 + I Test (Init) StartPrograms
 #+ I Test (Init) Exec exec magick $[infostore.bg] -resize
-+ I Schedule 150 Exec exec hsetroot -center $[infostore.bg]
++ I Schedule 150 Exec exec hsetroot $[infostore.bg_mode] $[infostore.bg]
 + I Module FvwmEvent EventSounds
 + I Module FvwmEvent EventDeIcon
 + I Module FvwmEvent EventRestoreFocus
