@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Set the wallpaper and remember it, so fvwm repaints it at every (re)start.
+# Usage: wallpaper                      pick from ~/Pictures/Wallpapers with rofi
+#        wallpaper [-m MODE] FILE       set FILE
+#        wallpaper [-m MODE] DIR        pick from DIR
+#        wallpaper --restore [MODE FILE]  repaint the last choice, else FILE
+# MODE: cover (fill, cropped; the default), full (whole image), center (unscaled)
+#
+# The choice is per machine: $XDG_STATE_HOME/fvwm/wallpaper holds mode, then path.
+set -euo pipefail
+
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/fvwm/wallpaper
+DIR=${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}
+
+die() { echo "wallpaper: $*" >&2; exit 1; }
+
+# hsetroot exits 0 on an image it cannot read and only prints "Bad image".
+paint() { # mode, file
+    [ -f "$2" ] && [ -r "$2" ] || die "no such image: $2"
+    local out
+    out=$(hsetroot "-$1" "$2" 2>&1) || die "hsetroot failed: $out"
+    case $out in *"Bad image"*) die "not a readable image: $2" ;; esac
+}
+
+pick() { # dir; prints the chosen path
+    local files i
+    mapfile -d '' files < <(find -L "$1" -type f \( -iname '*.png' -o -iname '*.jpg' \
+        -o -iname '*.jpeg' -o -iname '*.webp' \) -print0 | sort -z)
+    if [ ${#files[@]} -eq 0 ]; then
+        rofi -e "No images in $1" || true
+        return 1
+    fi
+    i=$(for f in "${files[@]}"; do printf '%s\0icon\x1f%s\n' "${f#"$1"/}" "$f"; done |
+        rofi -dmenu -i -no-custom -format i -p Wallpaper -show-icons \
+             -theme-str 'listview { columns: 3; lines: 3; flow: horizontal; fixed-columns: true; } element { orientation: vertical; } element-icon { size: 8em; horizontal-align: 0.5; } element-text { horizontal-align: 0.5; }') || return 1
+    [ -n "$i" ] && printf '%s\n' "${files[i]}"
+}
+
+mode=cover
+case ${1:-} in
+    -h|--help) sed -n '2,7p' "$0" | cut -c3-; exit ;;
+    --restore)
+        if [ -r "$STATE" ]; then
+            { read -r m; IFS= read -r f; } <"$STATE" || true
+            # A deleted or unmounted image falls through to the default.
+            if [ -f "${f:-}" ]; then paint "$m" "$f"; exit; fi
+        fi
+        [ $# -eq 3 ] || die "nothing to restore"
+        paint "${2#-}" "$3"
+        exit ;;
+    -m) [ $# -ge 2 ] || die "-m needs a mode"; mode=${2#-}; shift 2 ;;
+esac
+case $mode in cover|full|center) ;; *) die "unknown mode: $mode (cover, full, center)" ;; esac
+[ $# -le 1 ] || die "one image at a time"
+
+target=${1:-$DIR}
+if [ -d "$target" ]; then
+    target=$(pick "$(realpath "$target")") || exit 0
+elif [ $# -eq 0 ]; then
+    rofi -e "No such folder: $DIR" || true
+    exit 1
+fi
+target=$(realpath "$target")
+# A bad image leaves the root window black, so put the last one back.
+(paint "$mode" "$target") || { [ ! -r "$STATE" ] || "$0" --restore; exit 1; }
+mkdir -p "$(dirname "$STATE")"
+printf '%s\n' "$mode" "$target" >"$STATE"

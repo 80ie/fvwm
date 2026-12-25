@@ -17,6 +17,7 @@ InfoStoreAdd filemanager /usr/bin/dolphin
 InfoStoreAdd calculator /usr/bin/qalculate-qt
 InfoStoreAdd media_output @DEFAULT_SINK@
 
+# Default wallpaper, until bin/wallpaper has set one.
 InfoStoreAdd bg $[FVWM_USERDIR]/images/bg/bg.png
 # hsetroot mode: -center, -cover (fill, cropped), -full (whole image)
 InfoStoreAdd bg_mode -center
@@ -78,7 +79,7 @@ DestroyFunc StartFunction
 AddToFunc   StartFunction
 + I Test (Init) StartPrograms
 #+ I Test (Init) Exec exec magick $[infostore.bg] -resize
-+ I Schedule 150 Exec exec hsetroot $[infostore.bg_mode] $[infostore.bg]
++ I Schedule 150 Exec exec $[FVWM_USERDIR]/bin/wallpaper --restore $[infostore.bg_mode] $[infostore.bg]
 + I Module FvwmEvent EventSounds
 + I Module FvwmEvent EventDeIcon
 + I Module FvwmEvent EventRestoreFocus
@@ -93,10 +94,6 @@ AddToFunc   StartFunction
 
 #DestroyFunc SessionInitFunction
 #AddToFunc   SessionInitFunction
-#+ I Test (Init, f $[FVWM_USERDIR]/.BGdefault) \
-#    Exec exec fvwm-root $[FVWM_USERDIR]/.BGdefault
-#+ I TestRc (NoMatch) Exec exec fvwm-root \
-#    $[FVWM_USERDIR]/images/background/bg1.png
 #+ I Module FvwmEvent EventNewDesk
 #+ I Module FvwmEvent EventDeIcon
 #+ I Module FvwmEvent EventChangeFocus
@@ -117,24 +114,6 @@ AddToFunc   ViewManPage
 
 ##                                                           }}}2
 ##   ├ Desktop                                               {{{2
-##   │ ├ SetBG                                               {{{3
-##
-# SetBG is used with the background menu to set the background
-# image and configure it to be loaded the next time fvwm is run.
-# Note, fvwm-root can't use .jpeg or resize images. Use something
-# like display, feh, etc.
-DestroyFunc SetBG
-AddToFunc   SetBG
-+ I Test (f $[FVWM_USERDIR]/images/background/$0) \
-    Exec exec fvwm-root $[FVWM_USERDIR]/images/background/$0
-+ I TestRc (Match) Exec exec ln -fs images/background/$0 \
-    $[FVWM_USERDIR]/.BGdefault
-+ I TestRc (Match) Break
-+ I Test (!f $[FVWM_DATADIR]/default-config/images/background/$0) Break
-+ I Exec exec fvwm-root $[FVWM_DATADIR]/default-config/images/background/$0
-+ I Exec exec ln -fs $[FVWM_DATADIR]/default-config/images/background/$0 \
-    $[FVWM_USERDIR]/.BGdefault
-##                                                           }}}3
 ##   │ ├ Show/RestoreDesktop                                 {{{3
 DestroyFunc ShowDesktop
 AddToFunc   ShowDesktop
@@ -712,6 +691,7 @@ AddToMenu   MenuFvwmRoot "Toolchest" Title
 # + "Fvwm&Console%$[FVWM_ICON]/terminal.png%" Module FvwmPrompt -terminal $[infostore.terminal]
 + "Fvwm &Config%$[FVWM_ICON]/wrench.png%" Exec exec kitty nvim $[FVWM_USERDIR]/config
 #+ "Fvwm &Animate" Popup MenuFvwmAnimate
++ "&Wallpaper...%$[FVWM_ICON]/16x16-kcolorchooser.png%" Exec exec $[FVWM_USERDIR]/bin/wallpaper
 + "Fvwm &Help%$[FVWM_ICON]/help.png%" Popup MenuFvwmManPages
 + "" Nop
 + "Re&fresh Fvwm%$[FVWM_ICON]/refresh.png%" Refresh

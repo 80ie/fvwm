@@ -67,6 +67,12 @@ left on disk unused; nothing wires it in.
 (the persistent per-WM_CLASS tiling float list in `.tile-floats`;
 `TILE-FLOATS.md` has the design).
 
+**bin/wallpaper** — sets the wallpaper with `hsetroot` and remembers it in
+`~/.local/state/fvwm/wallpaper` (per machine). `StartFunction` runs
+`wallpaper --restore`, which falls back to the `bg` and `bg_mode` InfoStore
+keys. With no argument it is a rofi picker over `~/Pictures/Wallpapers`; the
+root menu's "Wallpaper..." runs that.
+
 **bin/fvwmscript-icontest** — regression check: FvwmScript's `Icon` property is
 broken in fvwm3 1.1.2, and a widget carrying one fails to draw *and takes every
 later widget with it*. Re-run after an fvwm upgrade. FvwmScript also has no
