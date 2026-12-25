@@ -65,8 +65,6 @@ Silent Key F W S4 Maximize 100 100 ewmhiwa
 Silent Key space A 4 TileToggle
 Silent Key space A S4 TileToggleFloating
 Silent Key Return A C4 TileSetMaster
-Silent Key bracketleft A C4 TileMasterNarrower
-Silent Key bracketright A C4 TileMasterWider
 Silent Key equal A 4 WindowStep Grow
 Silent Key minus A 4 WindowStep Shrink
 Silent Key KP_Add A 4 WindowStep Grow
