@@ -682,6 +682,13 @@ MenuStyle * MenuColorset 5, ActiveColorset 6, GreyedColorset 7, TitleColorset 8
 MenuStyle * Hilight3DThick, HilightBack, HilightTitleBack, SeparatorsLong
 MenuStyle * TrianglesSolid, TrianglesUseFore
 
+# Power modes, switched through power-profiles-daemon
+DestroyMenu PowerMenu
+AddToMenu   PowerMenu "Power Mode" Title
++ "&Eco"         Exec exec powerprofilesctl set power-saver
++ "&Normal"      Exec exec powerprofilesctl set balanced
++ "&Performance" Exec exec powerprofilesctl set performance
+
 DestroyMenu MenuFvwmRoot
 AddToMenu   MenuFvwmRoot "Toolchest" Title
 #+ "&Programs%icons/programs.png%" Popup MenuPrograms
@@ -696,6 +703,7 @@ AddToMenu   MenuFvwmRoot "Toolchest" Title
 + "" Nop
 + "Re&fresh Fvwm%$[FVWM_ICON]/refresh.png%" Refresh
 + "&Restart Fvwm%$[FVWM_ICON]/restart.png%" Restart
++ "Power &Mode" Popup PowerMenu
 + "&Leave Session%$[FVWM_ICON]/quit.png%" Popup SessionMenu
 
 
