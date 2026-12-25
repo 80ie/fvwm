@@ -1,8 +1,10 @@
 # fvwm-crystal thumbnail cache (regenerated on demand)
 .thumbs
 **/.thumbs/
-icons
-images
+/icons
+images/*
+!images/buttons/
+!images/icons/
 doc
 .idea
 .vscode
